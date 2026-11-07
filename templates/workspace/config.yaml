@@ -1,0 +1,98 @@
+workspace: "workspaces/{{PLATFORM_NAME}}"
+
+platform:
+  adapter: "{{TEMPLATE_NAME}}"
+  base_url: "{{BASE_URL}}"
+  # 按平台保留需要的认证文件
+  cookie_file: "secrets/cookies.txt"
+  csrf_file: "secrets/csrf.txt"
+  token_file: "secrets/token.txt"
+  request_timeout: 20
+  page_size: 100
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
+  referer: "{{BASE_URL}}/"
+  # 平台只提供 MCP 时启用（REST 平台忽略）
+  # mcp:
+  #   transport: "streamable-http"     # streamable-http | stdio
+  #   url: "https://platform.example/mcp"
+  #   headers_file: "secrets/mcp_headers.json"
+  #   timeout: 30
+  #   tool_map:
+  #     list_challenges: "list_challenges"
+  #     challenge_detail: "get_challenge"
+  #     submit_flag: "submit_flag"
+  #     is_solved: "check_solved"
+  #     get_target: "get_target"
+  #     ensure_target: "ensure_target"
+  #     target_quota: "target_quota"
+  #     cleanup_targets: "cleanup_targets"
+
+http:
+  max_retries: 4
+  base_delay_seconds: 1.0
+  max_delay_seconds: 30.0
+
+poll:
+  full_scan_minutes: 10
+  page_delay_seconds: 0.15
+  snapshot_dir: "raw"
+
+selection:
+  count: 0                    # 0 = 当前所有可见未解题目
+  strategy: "portfolio"
+  quotas: {high: 5, mid: 3, low: 2, verylow: 0}
+  min_categories: 4
+  difficulty: []              # 平台没有 difficulty 时留空
+  categories: []
+  exclude_solved: true
+  stratified: true
+  seed: 20261106
+
+ingest:
+  max_file_mb: 200
+  max_extract_mb: 2048
+  max_extract_entries: 5000
+  extract_archives: true
+
+targets:
+  auto_ensure: false
+  is_private: false
+  max_active: 0
+  reserve: 1
+  quota_endpoint: ""
+  poll_seconds: 3
+  timeout_seconds: 90
+  renew_before_minutes: 10
+
+limits:
+  max_solvers: 5
+  reserve_slots: 1
+  max_attempts_per_challenge: 3
+  cold_retry_minutes: 90
+  stall_heartbeat_minutes: 15
+  stall_no_progress_minutes: 25
+  budget_minutes:
+    MISC: 45
+    WEB: 45
+    CRYPTO: 75
+    REVERSE: 75
+    PWN: 90
+
+priority:
+  mode: "hybrid"
+  portfolio: {high: 0.5, mid: 0.3, low: 0.2, verylow: 0.0}
+
+prompts:
+  flag_hint: "按题目描述/平台要求；不要假设固定前缀"
+
+research:
+  allow_public_writeups: false
+  allow_official_solutions: false
+  allow_general_tool_docs: true
+
+submission:
+  auto_submit: false
+  require_verifier: true       # 主 agent 兜底提交时仍可要求验证
+  solver_submit: true          # 练习场默认：solver 自己提交，平台判定
+  solver_max_submissions: 3    # 每 attempt 上限，防盲试
+  solver_requires_verifier: false  # false = 不强制先有 verify.json；正式赛可改 true
